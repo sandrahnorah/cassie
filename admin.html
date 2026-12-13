@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Cassie's Spa</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f8f4f3; color: #33252b; font-family: Arial, sans-serif; }
+    .admin-layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 250px; background: #321d29; color: white;
+      padding: 28px 18px; flex-shrink: 0;
+    }
+    .brand { font-size: 21px; font-weight: bold; margin-bottom: 8px; }
+    .brand small { display: block; font-size: 10px; letter-spacing: 3px; margin-top: 6px; }
+    .admin-label { color: #d8b9c5; font-size: 12px; margin: 35px 10px 12px; }
+    .side-link {
+      display: block; color: #eee0e6; text-decoration: none;
+      padding: 13px 12px; border-radius: 7px; margin: 5px 0;
+    }
+    .side-link:hover, .side-link.active { background: #704157; color: white; }
+    .main { flex: 1; min-width: 0; padding: 30px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 35px; }
+    .topbar h1 { margin: 0 0 7px; font-size: 26px; }
+    .muted { color: #887780; font-size: 14px; }
+    .logout {
+      border: 1px solid #8e405d; color: #8e405d; background: white;
+      padding: 11px 18px; border-radius: 6px; cursor: pointer;
+    }
+    .welcome {
+      background: linear-gradient(120deg, #713b55, #a45c75);
+      color: white; padding: 28px; border-radius: 12px; margin-bottom: 25px;
+    }
+    .welcome h2 { margin: 0 0 9px; }
+    .welcome p { margin: 0; color: #f3e5eb; }
+    .section-heading { margin: 30px 0 15px; font-size: 19px; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+    .stat, .panel {
+      background: white; border: 1px solid #eee3e7;
+      border-radius: 10px; padding: 22px;
+    }
+    .stat h3 { margin: 0 0 15px; font-size: 14px; color: #806c76; }
+    .stat strong { font-size: 23px; }
+    .stat p { font-size: 12px; color: #9b8b93; margin-bottom: 0; }
+    .management { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+    .panel h3 { margin-top: 0; }
+    .panel p { color: #887780; line-height: 1.6; font-size: 14px; }
+    .panel a { color: #8e405d; text-decoration: none; font-weight: bold; }
+    .coming { font-size: 11px; color: #9b8b93; }
+    @media(max-width: 750px) {
+      .admin-layout { display: block; }
+      .sidebar { width: 100%; padding: 18px; }
+      .sidebar nav { display: flex; overflow-x: auto; gap: 5px; }
+      .admin-label { display: none; }
+      .side-link { white-space: nowrap; font-size: 13px; }
+      .main { padding: 20px 15px; }
+      .stats { grid-template-columns: 1fr; }
+      .management { grid-template-columns: 1fr; }
+      .topbar h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      CASSIE'S
+      <small>SPA & BEAUTY</small>
+    </div>
+
+    <p class="admin-label">BUSINESS MANAGEMENT</p>
+
+    <nav>
+      <a class="side-link active" href="#overview">Overview</a>
+      <a class="side-link" href="#bookings">Bookings</a>
+      <a class="side-link" href="#products">Products</a>
+      <a class="side-link" href="#customers">Customers</a>
+      <a class="side-link" href="#settings">Settings</a>
+      <a class="side-link" href="index.html">View Website</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>Dashboard</h1>
+        <span class="muted">Business administration</span>
+      </div>
+      <button class="logout" id="logoutBtn">Log out</button>
+    </header>
+
+    <section class="welcome" id="overview">
+      <h2>Welcome back, <span id="ownerName">Owner</span></h2>
+      <p>Manage your beauty business from one place.</p>
+    </section>
+
+    <h2 class="section-heading">Business overview</h2>
+
+    <section class="stats">
+      <article class="stat">
+        <h3>Bookings</h3>
+        <strong>—</strong>
+        <p>Booking statistics will appear here.</p>
+      </article>
+      <article class="stat">
+        <h3>Products</h3>
+        <strong>—</strong>
+        <p>Product inventory will appear here.</p>
+      </article>
+      <article class="stat">
+        <h3>Customers</h3>
+        <strong>—</strong>
+        <p>Customer statistics will appear here.</p>
+      </article>
+    </section>
+
+    <h2 class="section-heading">Management</h2>
+
+    <section class="management">
+      <article class="panel" id="bookings" style="grid-column:1/-1">
+        <h3>Appointment bookings</h3>
+        <p>Review customer requests and manage appointment status.</p>
+        <div id="bookingList">Loading bookings...</div>
+      </article>
+
+      <article class="panel" id="products">
+        <h3>Products & inventory</h3>
+        <p>Manage hair, wigs, skincare, cosmetics and accessories.</p>
+        <span class="coming">Product management coming next</span>
+      </article>
+
+      <article class="panel" id="customers">
+        <h3>Customers</h3>
+        <p>View registered customers and their account information.</p>
+        <span class="coming">Customer management coming next</span>
+      </article>
+
+      <article class="panel" id="settings">
+        <h3>Business settings</h3>
+        <p>Manage business information and account preferences.</p>
+        <span class="coming">Settings coming next</span>
+      </article>
+    </section>
+  </main>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
+<style>
+.booking-entry {
+  border: 1px solid #eee3e7;
+  border-radius: 8px;
+  padding: 17px;
+  margin: 14px 0;
+}
+.booking-entry p {
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+}
+.booking-entry-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.booking-status {
+  background: #f5e9ee;
+  color: #813c58;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 14px;
+}
+.booking-actions button {
+  border: 0;
+  border-radius: 5px;
+  padding: 10px 15px;
+  background: #713b55;
+  color: white;
+  cursor: pointer;
+}
+.booking-actions button[data-status="rejected"],
+.booking-actions button[data-status="cancelled"] {
+  background: #eee6e8;
+  color: #713b55;
+}
+</style>

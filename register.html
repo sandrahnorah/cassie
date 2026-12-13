@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Account | Cassie's Spa</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+  <a href="index.html" class="brand">
+    <span class="brand-mark">C</span>
+    <span class="brand-name">CASSIE'S <small>SPA & BEAUTY</small></span>
+  </a>
+
+  <h1>Create your account</h1>
+  <p>Join Cassie's Spa and manage your beauty experience.</p>
+
+  <form id="registerForm">
+    <label>Full name</label>
+    <input name="name" type="text" placeholder="Your full name" required>
+
+    <label>Email address</label>
+    <input name="email" type="email" placeholder="you@example.com" required>
+
+    <label>Phone number</label>
+    <input name="phone" type="tel" placeholder="07XXXXXXXX" required>
+
+    <label>Password</label>
+    <input name="password" type="password" placeholder="At least 8 characters" minlength="8" required>
+
+    <button class="btn btn-primary" type="submit">Create Account</button>
+    <p id="registerMessage" class="auth-message"></p>
+  </form>
+
+  <p class="auth-switch">Already registered? <a href="login.html">Login</a></p>
+  <a href="index.html" class="back-link">Back to website</a>
+</main>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

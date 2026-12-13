@@ -1,0 +1,48 @@
+@media (max-width: 900px) {
+  .header { padding: 0 5%; }
+  .header nav { gap: 15px; }
+  .hero { padding: 65px 7%; gap: 25px; }
+  .hero h1 { font-size: 52px; }
+  .section { padding: 75px 6%; }
+  .product-grid { grid-template-columns: repeat(2,1fr); }
+  .booking-section { padding: 75px 7%; gap: 35px; }
+  .feature-content { padding: 60px 9%; }
+}
+@media (max-width: 650px) {
+  .header { height: 72px; }
+  .menu-toggle { display: block; }
+  .header nav { display: none; position: absolute; top: 71px; left: 0; right: 0; background: white; padding: 20px 7%; flex-direction: column; align-items: stretch; gap: 0; border-bottom: 1px solid var(--line); box-shadow: 0 10px 20px #0000000c; }
+  .header nav.open { display: flex; }
+  .header nav a { padding: 12px 0; }
+  .header nav .nav-book { padding: 12px; text-align: center; margin-top: 8px; }
+  .hero { grid-template-columns: 1fr; padding: 65px 7% 50px; }
+  .hero h1 { font-size: 49px; }
+  .hero-visual { padding: 10px 20px 15px 0; }
+  .hero-image { height: 300px; }
+  .image-placeholder span { font-size: 80px; }
+  .trust-strip { grid-template-columns: repeat(2,1fr); gap: 18px; padding: 25px 4%; }
+  .trust-strip div { justify-content: flex-start; }
+  .section { padding: 65px 6%; }
+  .section-heading h2, .feature-content h2, .booking-intro h2, .about-section h2, .contact-section h2 { font-size: 34px; }
+  .category-grid { grid-template-columns: 1fr; }
+  .category-card { min-height: 185px; }
+  .feature-section { grid-template-columns: 1fr; }
+  .feature-art { padding: 30px; }
+  .feature-art-inner { min-height: 270px; }
+  .feature-art-inner strong { font-size: 44px; }
+  .feature-content { padding: 55px 7%; }
+  .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .product-art { height: 145px; font-size: 8px; letter-spacing: 1px; }
+  .product-info { padding: 12px; }
+  .product-info h3 { font-size: 17px; }
+  .booking-section { grid-template-columns: 1fr; padding: 60px 6%; gap: 30px; }
+  .booking-intro { padding-top: 0; }
+  .booking-form { padding: 23px; }
+  .about-section { grid-template-columns: 1fr; padding: 65px 7%; gap: 20px; }
+  .footer { flex-direction: column; text-align: center; }
+}
+@media (max-width: 370px) {
+  .product-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 42px; }
+  .hero-actions .btn { width: 100%; }
+}

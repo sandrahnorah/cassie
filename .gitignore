@@ -1,0 +1,37 @@
+node_modules/
+.env
+*.log
+# Environment secrets
+.env*
+!.env.example
+# Dependencies and logs
+npm-debug.log*
+# Local backups
+*.bak
+*.bak*
+*.backup
+*.backup-*
+*.nav-backup
+*.notifications-backup
+*.shop-backup*
+
+# All temporary and timestamped backups
+*.bak*
+*.backup*
+*.currency-backup*
+*.delivery-backup*
+*.mpesa-backup*
+*.payment-backup*
+*.nav-backup*
+*.notifications-backup*
+*.shop-backup*
+*.order-backup*
+*.callback-security*
+*.payment-authority*
+*.payment-refresh*
+
+# Catch every backup naming variation
+*backup*
+
+# Timestamped development snapshots
+*-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]
