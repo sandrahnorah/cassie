@@ -132,7 +132,18 @@
               </p>
             </div>
 
-            <div id="customerCollectionInfo" hidden>
+            <div class="customer-payment-details">
+            <h4>M-Pesa payment</h4>
+            <label for="customerPaymentPhone">Safaricom phone number *</label>
+            <input id="customerPaymentPhone" type="tel"
+              maxlength="16" autocomplete="tel"
+              placeholder="07XXXXXXXX or 2547XXXXXXXX" required>
+            <p class="customer-shop-muted">
+              An M-Pesa payment prompt will be sent after you place your order.
+            </p>
+          </div>
+
+          <div id="customerCollectionInfo" hidden>
               <h4>Spa collection</h4>
               <p>
                 Your order will be prepared for collection at Cassie's Spa.
@@ -360,6 +371,13 @@
       return;
     }
 
+    const phone = $("customerPaymentPhone")?.value.trim() || "";
+    if (!phone) {
+      message.textContent = "Enter the M-Pesa phone number for payment.";
+      $("customerPaymentPhone")?.focus();
+      return;
+    }
+
     const fulfillmentMethod = $("customerFulfillment").value;
     let deliveryAddress = null;
 
@@ -381,7 +399,7 @@
     }
 
     button.disabled = true;
-    button.textContent = "Submitting order...";
+    button.textContent = "Creating order...";
     message.textContent = "";
 
     try {
@@ -397,18 +415,44 @@
         })
       });
 
+      const orderId = data.order && data.order._id;
+      if (!orderId) {
+        throw new Error("The order response did not contain an order ID.");
+      }
+
       cart = [];
       saveCart();
       renderCart();
-      message.textContent = data.message || "Your order has been placed successfully.";
+
+      button.textContent = "Requesting M-Pesa prompt...";
+
+      try {
+        const payment = await api(
+          "/customer/orders/" + encodeURIComponent(orderId) + "/pay",
+          {
+            method: "POST",
+            body: JSON.stringify({ phone })
+          }
+        );
+
+        message.textContent =
+          payment.message || "Order created. Check your phone for the M-Pesa prompt.";
+      } catch (paymentError) {
+        message.textContent =
+          "Your order was created, but payment could not start: " +
+          paymentError.message +
+          " You can retry payment from My Orders.";
+      }
+
       await loadProducts();
       await loadOrders();
       showTab("orders");
+
     } catch (error) {
-      message.textContent = error.message;
+      message.textContent = error.message || "Could not place your order.";
     } finally {
       button.disabled = false;
-      button.textContent = "Place order";
+      button.textContent = "Place order and pay";
     }
   }
 
