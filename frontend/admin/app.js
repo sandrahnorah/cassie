@@ -65,8 +65,12 @@ function showPage(page) {
   }
 }
 
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
+document.addEventListener("click", event => {
+  const button = event.target.closest("button[data-page]");
+  if (!button) return;
+
+  event.preventDefault();
+  showPage(button.dataset.page);
 });
 
 function bookingCard(booking) {
