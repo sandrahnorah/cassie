@@ -66,11 +66,18 @@ function showPage(page) {
 }
 
 document.addEventListener("click", event => {
-  const button = event.target.closest("button[data-page]");
+  const target = event.target instanceof Element
+    ? event.target
+    : event.target.parentElement;
+
+  const button = target?.closest("[data-page]");
   if (!button) return;
 
   event.preventDefault();
-  showPage(button.dataset.page);
+  const page = button.dataset.page;
+  if (!page) return;
+
+  showPage(page);
 });
 
 function bookingCard(booking) {
@@ -237,11 +244,13 @@ if ($("installBtn")) {
   });
 }
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js", { scope: "./" })
-      .catch(error => console.error("Service worker registration failed:", error));
-  });
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations()
+    .then(registrations => registrations
+      .filter(registration => new URL(registration.scope).pathname.includes("/admin/"))
+      .forEach(registration => registration.unregister())
+    )
+    .catch(error => console.error("Admin service worker cleanup failed:", error));
 }
 
 startAdmin();
