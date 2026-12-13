@@ -68,6 +68,10 @@ const orderSchema = new mongoose.Schema({
     default: null,
     index: true
   },
+  paymentRequestAt: {
+    type: Date,
+    default: null
+  },
   paymentMerchantRequestId: {
     type: String,
     default: null

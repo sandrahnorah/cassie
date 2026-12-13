@@ -716,9 +716,21 @@ app.post("/api/customer/orders/:id/pay", authenticate, async (req, res) => {
       return res.status(400).json({ message: "Cancelled orders cannot be paid." });
     }
 
-    if (order.paymentStatus === "pending" && order.paymentCheckoutRequestId) {
+    const paymentLockAge = order.paymentRequestAt
+      ? Date.now() - new Date(order.paymentRequestAt).getTime()
+      : 60000;
+
+    if (
+      order.paymentStatus === "pending" &&
+      order.paymentCheckoutRequestId &&
+      paymentLockAge >= 0 &&
+      paymentLockAge < 60000
+    ) {
+      const remainingSeconds = Math.ceil((60000 - paymentLockAge) / 1000);
+
       return res.status(409).json({
-        message: "A payment request is already awaiting a response. Check your phone before trying again."
+        message: "A payment request is already awaiting a response. Try again in " +
+          remainingSeconds + " seconds."
       });
     }
 
@@ -792,6 +804,7 @@ app.post("/api/customer/orders/:id/pay", authenticate, async (req, res) => {
     order.paymentProvider = "mpesa";
     order.paymentPhone = phone;
     order.paymentCheckoutRequestId = data.CheckoutRequestID;
+    order.paymentRequestAt = new Date();
     order.paymentMerchantRequestId = data.MerchantRequestID || null;
     order.paymentResultCode = null;
     order.paymentResultDescription = "STK Push sent. Awaiting customer payment.";
