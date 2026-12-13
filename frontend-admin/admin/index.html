@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#321d29">
+  <meta name="description" content="Cassie's Spa business administration dashboard.">
+  <title>Cassie's Spa Admin</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icon.svg">
+
+  <style>
+    :root {
+      --wine: #713b55;
+      --dark: #321d29;
+      --rose: #a45c75;
+      --bg: #f7f3f4;
+      --white: #fff;
+      --muted: #897780;
+      --border: #eee4e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #352730;
+      font-family: Arial, sans-serif;
+    }
+
+    button { font: inherit; cursor: pointer; }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    aside {
+      width: 250px;
+      background: var(--dark);
+      color: white;
+      padding: 25px 17px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      padding: 8px 10px 28px;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 3px;
+      margin-top: 7px;
+      color: #e4c8d3;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      color: #bd9eac;
+      letter-spacing: 1.5px;
+      padding: 15px 10px 8px;
+    }
+
+    .nav-link {
+      display: block;
+      width: 100%;
+      padding: 13px 12px;
+      border: 0;
+      border-radius: 7px;
+      margin: 4px 0;
+      text-align: left;
+      color: #eadde3;
+      background: transparent;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .nav-link.active, .nav-link:hover {
+      background: #704157;
+      color: white;
+    }
+
+    .sidebar-bottom {
+      margin-top: 35px;
+      border-top: 1px solid #654555;
+      padding-top: 15px;
+    }
+
+    main {
+      flex: 1;
+      min-width: 0;
+      padding: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .topbar h1 { margin: 0 0 6px; font-size: 25px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .top-actions { display: flex; gap: 9px; }
+
+    .btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 15px;
+      background: var(--wine);
+      color: white;
+    }
+
+    .btn-light {
+      background: white;
+      color: var(--wine);
+      border: 1px solid var(--border);
+    }
+
+    .welcome {
+      padding: 27px;
+      border-radius: 12px;
+      color: white;
+      background: linear-gradient(120deg, #713b55, #a45c75);
+      margin-bottom: 25px;
+    }
+
+    .welcome h2 { margin: 0 0 8px; }
+    .welcome p { margin: 0; color: #f2dfe7; }
+
+    .section-title {
+      margin: 28px 0 14px;
+      font-size: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .stat, .content-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .stat span { display: block; color: var(--muted); font-size: 13px; }
+    .stat strong { display: block; font-size: 27px; margin-top: 13px; }
+    .stat small { display: block; color: var(--muted); margin-top: 7px; }
+
+    .content-card { margin-bottom: 15px; }
+    .content-card h3 { margin-top: 0; }
+
+    .booking {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+
+    .booking-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status {
+      font-size: 11px;
+      text-transform: capitalize;
+      border-radius: 20px;
+      padding: 6px 10px;
+      background: #f5e9ee;
+      color: var(--wine);
+      height: fit-content;
+    }
+
+    .booking p { font-size: 13px; line-height: 1.5; }
+    .booking-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .booking-actions button {
+      border: 0;
+      border-radius: 5px;
+      padding: 9px 12px;
+      background: var(--wine);
+      color: white;
+      font-size: 12px;
+    }
+
+    .booking-actions .danger {
+      background: #eee6e8;
+      color: #713b55;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .empty {
+      padding: 25px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .notice {
+      background: white;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 13px;
+    }
+
+    @media(max-width: 760px) {
+      .layout { display: block; }
+      aside { width: 100%; padding: 14px; }
+      .brand { padding: 5px 7px 14px; }
+      aside nav { display: flex; overflow-x: auto; gap: 5px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav-link { width: auto; white-space: nowrap; }
+      main { padding: 19px 14px; }
+      .stats { grid-template-columns: 1fr; }
+      .topbar h1 { font-size: 21px; }
+      .topbar { align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">
+      CASSIE'S
+      <small>SPA & BEAUTY ADMIN</small>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav id="adminNavigation">
+      <a class="nav-link active" href="#overview" data-page="overview">Overview</a>
+      <a class="nav-link" href="#bookings" data-page="bookings">Appointments</a>
+      <a class="nav-link" href="#products" data-page="products">Products</a>
+      <a class="nav-link" href="#customers" data-page="customers">Customers</a>
+      <a class="nav-link" href="#settings" data-page="settings">Settings</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a class="nav-link" href="https://cassandrah-spa.vercel.app/">View public website ↗</a>
+      <button class="nav-link" id="logoutBtn">Log out</button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Overview</h1>
+        <div class="muted">Cassie's Spa business workspace</div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-light" id="installBtn" hidden>Install app</button>
+        <button class="btn" id="refreshBtn">Refresh</button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="welcome">
+        <h2>Welcome back, <span id="ownerName">Owner</span></h2>
+        <p>Here's what's happening in your business.</p>
+      </div>
+
+      <h2 class="section-title">Business overview</h2>
+
+      <div class="stats">
+        <div class="stat">
+          <span>Total appointments</span>
+          <strong id="totalBookings">—</strong>
+          <small>Recorded requests</small>
+        </div>
+        <div class="stat">
+          <span>Pending requests</span>
+          <strong id="pendingBookings">—</strong>
+          <small>Awaiting your response</small>
+        </div>
+        <div class="stat">
+          <span>Confirmed appointments</span>
+          <strong id="confirmedBookings">—</strong>
+          <small>Approved appointments</small>
+        </div>
+      </div>
+
+      <h2 class="section-title">Recent appointments</h2>
+      <div class="content-card" id="recentBookings">
+        <div class="empty">Loading appointments...</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-bookings">
+      <div class="content-card">
+        <h3>Appointment management</h3>
+        <p class="muted">Review requests and update their status.</p>
+        <div id="bookingList">Loading appointments...</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-products">
+      <div class="content-card">
+        <h3>Products & inventory</h3>
+        <p>Manage hair, wigs, skincare, cosmetics and accessories.</p>
+        <p class="muted">Product management is the next module to implement.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-customers">
+      <div class="content-card">
+        <h3>Customers</h3>
+        <p>Customer account management will be connected here.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="content-card">
+        <h3>Account settings</h3>
+        <p id="accountDetails">Loading account information...</p>
+        <p class="muted">Business profile and contact settings will be added here.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../js/config.js"></script>
+<script src="app.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

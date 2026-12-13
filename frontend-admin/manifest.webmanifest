@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Cassie's Spa Admin",
+  "short_name": "Cassie Admin",
+  "description": "Business management application for Cassie's Spa.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f3f4",
+  "theme_color": "#321d29",
+  "categories": [
+    "business",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17131a">
+<title>My Space | Cassie's Spa</title>
+
+<style>
+:root {
+  --bg:#f7f5f6;
+  --panel:#fff;
+  --ink:#211b20;
+  --muted:#89818a;
+  --accent:#a45c78;
+  --accent-light:#f5e8ee;
+  --line:#eee8ec;
+  --nav:#19151b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{min-height:100vh;display:flex}
+.sidebar{
+  width:250px;background:var(--nav);color:white;
+  padding:28px 18px;display:flex;flex-direction:column;
+  position:fixed;inset:0 auto 0 0;z-index:10;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 35px}
+.brand-icon{
+  width:42px;height:42px;border-radius:13px;
+  display:grid;place-items:center;background:#d8a5b8;color:#281923;
+  font-size:23px
+}
+.brand strong{font-size:15px;letter-spacing:1.5px}
+.brand small{display:block;color:#c9b9c3;font-size:10px;margin-top:4px}
+.nav-label{
+  color:#8e818b;font-size:10px;letter-spacing:1.5px;
+  padding:0 12px;margin:15px 0 10px
+}
+.nav-btn{
+  width:100%;border:0;background:transparent;color:#c9c1c7;
+  padding:13px 14px;border-radius:11px;text-align:left;
+  display:flex;align-items:center;gap:13px;margin:3px 0;
+  font-size:14px
+}
+.nav-btn:hover,.nav-btn.active{background:#352632;color:#f1bdcf}
+.nav-btn .ico{width:22px;text-align:center;font-size:18px}
+.sidebar-bottom{margin-top:auto}
+.sidebar-bottom .nav-btn{color:#d4c5ce}
+.main{margin-left:250px;width:calc(100% - 250px);padding:30px 38px 50px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.topbar small{color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:42px;height:42px;border-radius:50%;display:grid;
+  place-items:center;background:var(--accent-light);
+  color:var(--accent);font-weight:700
+}
+.page{display:none}
+.page.active{display:block}
+.welcome{
+  background:linear-gradient(120deg,#2b202a,#49303f);
+  color:white;border-radius:20px;padding:30px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:20px;margin-bottom:22px
+}
+.welcome h1{font-size:27px;margin:8px 0}
+.welcome p{color:#ddcbd5;margin:0}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#e6b7ca;font-weight:700}
+.primary{
+  border:0;background:var(--accent);color:white;
+  padding:12px 18px;border-radius:10px;font-weight:600
+}
+.welcome .primary{background:#e5b5c7;color:#291923}
+.stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;margin-bottom:25px
+}
+.stat,.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:20px
+}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:27px;margin-top:12px}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:26px 0 15px
+}
+.section-head h2{font-size:19px;margin:0}
+.card h3{margin:0 0 8px;font-size:16px}
+.muted{color:var(--muted);font-size:13px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.quick{
+  border:1px solid var(--line);background:white;padding:20px;
+  border-radius:15px;text-align:left;color:var(--ink)
+}
+.quick:hover{border-color:var(--accent)}
+.quick span{font-size:24px;display:block;margin-bottom:13px}
+.quick strong{display:block;margin-bottom:5px}
+.table-wrap{overflow-x:auto;background:white;border:1px solid var(--line);border-radius:15px}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{text-align:left;padding:15px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:600;background:#fcfafb}
+.status{
+  display:inline-block;padding:5px 9px;border-radius:30px;
+  background:#f4edf1;color:#8c526b;font-size:11px;text-transform:capitalize
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}
+.field label{font-size:12px;font-weight:600}
+.field input,.field select,.field textarea{
+  width:100%;padding:13px;border:1px solid var(--line);
+  border-radius:10px;background:white;outline:none
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{min-height:100px;resize:vertical}
+.full{grid-column:1/-1}
+.feedback{font-size:13px;margin-top:12px}
+.empty{padding:35px;text-align:center;color:var(--muted)}
+.profile-card{max-width:650px}
+.mobile-nav{display:none}
+
+.notification-wrap{position:relative}
+.notification-toggle{
+  position:relative;border:1px solid var(--line);background:white;
+  width:42px;height:42px;border-radius:12px;font-size:19px
+}
+.notification-badge{
+  position:absolute;top:-5px;right:-5px;background:#a45c78;color:white;
+  border-radius:20px;min-width:18px;height:18px;padding:2px 5px;
+  font-size:10px;font-weight:700
+}
+.notification-panel{
+  display:none;position:absolute;right:0;top:52px;width:min(360px,calc(100vw - 35px));
+  max-height:430px;overflow:auto;background:white;border:1px solid var(--line);
+  border-radius:15px;box-shadow:0 15px 45px #24151f20;z-index:30
+}
+.notification-panel.open{display:block}
+.notification-head{
+  padding:15px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between
+}
+.notification-item{
+  padding:14px;border-bottom:1px solid var(--line);cursor:pointer
+}
+.notification-item.unread{background:#fcf4f7}
+.notification-item strong{font-size:13px;display:block;margin-bottom:5px}
+.notification-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+.notification-item small{display:block;color:var(--muted);font-size:10px;margin-top:7px}
+.notification-empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.notification-read-all{
+  border:0;background:transparent;color:var(--accent);
+  font-size:11px;font-weight:700
+}
+
+@media(max-width:850px){
+  .sidebar{display:none}
+  .main{margin:0;width:100%;padding:20px 17px 100px}
+  .mobile-nav{
+    display:grid;grid-template-columns:repeat(5,1fr);
+    position:fixed;bottom:0;left:0;right:0;z-index:20;
+    background:white;border-top:1px solid var(--line);
+    padding:9px 4px calc(9px + env(safe-area-inset-bottom))
+  }
+  .mobile-nav button{
+    border:0;background:transparent;color:#817780;
+    display:flex;flex-direction:column;align-items:center;
+    gap:5px;font-size:10px;padding:5px 0
+  }
+  .mobile-nav button span{font-size:19px}
+  .mobile-nav button.active{color:var(--accent);font-weight:700}
+  .welcome{padding:23px;align-items:flex-start;flex-direction:column}
+  .stats{grid-template-columns:repeat(3,1fr);gap:9px}
+  .stat{padding:13px}
+  .stat strong{font-size:22px}
+  .stat small{font-size:10px}
+  .quick-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+  .form-grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .quick-grid{gap:10px}
+  .quick{padding:15px}
+  .topbar{margin-bottom:20px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">✿</div>
+    <div><strong>CASSIE'S SPA</strong><small>YOUR PERSONAL SPACE</small></div>
+  </div>
+
+  <div class="nav-label">MENU</div>
+  <button class="nav-btn active" data-page="home"><span class="ico">⌂</span>Home</button>
+  <button class="nav-btn" data-page="bookings"><span class="ico">▦</span>My bookings</button>
+  <button class="nav-btn" data-page="book"><span class="ico">＋</span>Book appointment</button>
+  <button class="nav-btn" data-page="shop"><span class="ico">♧</span>Beauty shop</button>
+
+  <div class="nav-label">ACCOUNT</div>
+  <button class="nav-btn" data-page="profile"><span class="ico">♙</span>My profile</button>
+
+  <div class="sidebar-bottom">
+    <button class="nav-btn" id="logoutBtn"><span class="ico">↪</span>Sign out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <small>MY CASSIE'S SPA</small>
+      <div style="font-weight:700;margin-top:5px">Customer workspace</div>
+    </div>
+    <div class="top-actions">
+
+    <div class="notification-wrap">
+      <button class="notification-toggle" id="notificationToggle" aria-label="Notifications">
+        ♧
+        <span class="notification-badge" id="notificationBadge" hidden>0</span>
+      </button>
+      <div class="notification-panel" id="notificationPanel">
+        <div class="notification-head">
+          <strong>Notifications</strong>
+          <button class="notification-read-all" id="markAllNotifications">Mark all read</button>
+        </div>
+        <div id="notificationList">
+          <div class="notification-empty">Loading notifications...</div>
+        </div>
+      </div>
+    </div>
+      <div class="avatar" id="topAvatar">C</div>
+    </div>
+  </header>
+
+  <section class="page active" id="page-home">
+    <div class="welcome">
+      <div>
+        <div class="eyebrow">WELCOME BACK</div>
+        <h1>Hello, <span id="welcomeName">there</span> ✨</h1>
+        <p>Your beauty appointments, all in one place.</p>
+      </div>
+      <button class="primary" data-go="book">＋ Book an appointment</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>Total appointments</small><strong id="totalCount">0</strong></div>
+      <div class="stat"><small>Upcoming</small><strong id="upcomingCount">0</strong></div>
+      <div class="stat"><small>Pending</small><strong id="pendingCount">0</strong></div>
+    </div>
+
+    <div class="section-head">
+      <h2>Quick access</h2>
+    </div>
+    <div class="quick-grid">
+      <button class="quick" data-go="book"><span>＋</span><strong>Book appointment</strong><small class="muted">Schedule your next visit</small></button>
+      <button class="quick" data-go="bookings"><span>▦</span><strong>My bookings</strong><small class="muted">View appointment history</small></button>
+      <button class="quick" data-go="profile"><span>♙</span><strong>My profile</strong><small class="muted">Update your details</small></button>
+    </div>
+
+    <div class="section-head">
+      <h2>Recent appointments</h2>
+      <button class="primary" data-go="bookings">View all</button>
+    </div>
+    <div id="recentBookings" class="table-wrap"></div>
+  </section>
+
+  <section class="page" id="page-bookings">
+    <div class="section-head">
+      <div><h2>My appointments</h2><p class="muted">Track and manage your appointments.</p></div>
+      <button class="primary" data-go="book">＋ New booking</button>
+    </div>
+    <div id="allBookings" class="table-wrap"></div>
+  </section>
+
+  <section class="page" id="page-book">
+    <div class="section-head">
+      <div><h2>Book an appointment</h2><p class="muted">Choose your preferred service and date.</p></div>
+    </div>
+    <div class="card" style="max-width:720px">
+      <form id="bookingForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="bookingName">Full name</label>
+            <input id="bookingName" name="name" required maxlength="100">
+          </div>
+          <div class="field">
+            <label for="bookingPhone">Phone number</label>
+            <input id="bookingPhone" name="phone" required maxlength="25">
+          </div>
+          <div class="field full">
+            <label for="bookingService">Service</label>
+            <select id="bookingService" name="service" required>
+              <option value="">Choose a service</option>
+              <option>Hair styling</option>
+              <option>Braiding</option>
+              <option>Wig installation</option>
+              <option>Hair treatment</option>
+              <option>Beauty consultation</option>
+              <option>Other enquiry</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="bookingDate">Preferred date</label>
+            <input type="date" id="bookingDate" name="date" required>
+          </div>
+          <div class="field full">
+            <label for="bookingMessage">Additional details</label>
+            <textarea id="bookingMessage" name="message" maxlength="1000" placeholder="Tell us anything we should know..."></textarea>
+          </div>
+        </div>
+        <button class="primary" type="submit" id="bookingSubmit">Submit appointment request</button>
+        <div class="feedback" id="bookingFeedback"></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="page" id="page-shop">
+    <div class="section-head"><div><h2>Beauty shop</h2><p class="muted">Explore Cassie's Spa products.</p></div></div>
+    <div class="card empty">
+      <div style="font-size:35px">♧</div>
+      <h3>Coming soon</h3>
+      <p>Our beauty shop is being prepared. Product browsing and orders are not available yet.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-profile">
+    <div class="section-head"><div><h2>My profile</h2><p class="muted">Manage your personal information.</p></div></div>
+    <div class="card profile-card">
+      <form id="profileForm">
+        <div class="field">
+          <label for="profileName">Full name</label>
+          <input id="profileName" required maxlength="100">
+        </div>
+        <div class="field">
+          <label for="profilePhone">Phone number</label>
+          <input id="profilePhone" required maxlength="25">
+        </div>
+        <div class="field">
+          <label for="profileEmail">Email address</label>
+          <input id="profileEmail" type="email" readonly>
+        </div>
+        <button class="primary" type="submit" id="profileSave">Save changes</button>
+        <div class="feedback" id="profileFeedback"></div>
+      </form>
+    </div>
+  </section>
+</main>
+</div>
+
+<nav class="mobile-nav">
+  <button class="active" data-page="home"><span>⌂</span>Home</button>
+  <button data-page="bookings"><span>▦</span>Bookings</button>
+  <button data-page="book"><span>＋</span>Book</button>
+  <button data-page="shop"><span>♧</span>Shop</button>
+  <button data-page="profile"><span>♙</span>Profile</button>
+</nav>
+
+<script src="js/config.js"></script>
+<script src="js/customer.js"></script>
+  <script src="js/customer-shop.js"></script>
+</body>
+</html>

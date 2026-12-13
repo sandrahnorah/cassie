@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#21151c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cassies Spa">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <meta name="description" content="Cassie's Spa. Hair, beauty, skincare, jewellery and accessories. Discover your beauty.">
+  <title>Cassie's Spa | Beauty, Hair & Lifestyle</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="brand">
+    <span class="brand-mark">C</span>
+    <span class="brand-name">CASSIE'S <small>SPA & BEAUTY</small></span>
+  </a>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+
+  <nav id="navigation">
+    <a href="#home">Home</a>
+    <a href="#services">Services</a>
+    <a href="#shop">Shop</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <a href="login.html">Login</a>
+    <a href="register.html" class="nav-account">Create Account</a>
+    <a href="#booking" class="nav-book">Book Appointment</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <span class="eyebrow">BEAUTY • CONFIDENCE • ELEGANCE</span>
+      <h1>Your beauty.<br><span>Your expression.</span></h1>
+      <p>Discover beautiful hair, carefully selected beauty essentials, elegant accessories and personal beauty services.</p>
+      <div class="hero-actions">
+        <a href="#shop" class="btn btn-primary">Explore Collection</a>
+        <a href="#booking" class="btn btn-outline">Book a Session</a>
+      </div>
+      <div class="hero-note">A little care. A lot of confidence.</div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-image">
+        <div class="image-placeholder">
+          <span>CS</span>
+          <p>BEAUTY IN EVERY DETAIL</p>
+        </div>
+      </div>
+      <div class="floating-label">YOUR BEAUTY DESTINATION</div>
+    </div>
+  </section>
+
+  <section class="trust-strip">
+    <div><strong>01</strong><span>Beauty & Hair</span></div>
+    <div><strong>02</strong><span>Skincare & Cosmetics</span></div>
+    <div><strong>03</strong><span>Jewellery & Accessories</span></div>
+    <div><strong>04</strong><span>Personal Appointments</span></div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="section-heading">
+      <span class="eyebrow">WHAT WE OFFER</span>
+      <h2>Everything beauty, <span>in one place.</span></h2>
+      <p>Explore our beauty world, from hair and skincare to the finishing touches.</p>
+    </div>
+
+    <div class="category-grid">
+      <a class="category-card hair" href="#shop">
+        <span class="category-number">01</span>
+        <div><h3>Hair & Wigs</h3><p>Wigs, extensions, braids and hair essentials.</p></div>
+        <span class="category-arrow">↗</span>
+      </a>
+      <a class="category-card skin" href="#shop">
+        <span class="category-number">02</span>
+        <div><h3>Skincare & Beauty</h3><p>Beauty products and everyday skincare.</p></div>
+        <span class="category-arrow">↗</span>
+      </a>
+      <a class="category-card jewellery" href="#shop">
+        <span class="category-number">03</span>
+        <div><h3>Jewellery</h3><p>Elegant pieces for every occasion.</p></div>
+        <span class="category-arrow">↗</span>
+      </a>
+      <a class="category-card accessories" href="#shop">
+        <span class="category-number">04</span>
+        <div><h3>Fashion Accessories</h3><p>Bags, sunglasses and finishing touches.</p></div>
+        <span class="category-arrow">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="feature-section">
+    <div class="feature-art">
+      <div class="feature-art-inner">
+        <span>THE CASSIE'S EXPERIENCE</span>
+        <strong>Beauty<br>is personal.</strong>
+      </div>
+    </div>
+    <div class="feature-content">
+      <span class="eyebrow">MORE THAN A BEAUTY SHOP</span>
+      <h2>Make time for <span>yourself.</span></h2>
+      <p>Whether you're refreshing your hairstyle, shopping for beauty essentials or preparing for a special occasion, Cassie's Spa brings beauty products and personal services together.</p>
+      <ul>
+        <li>Personal beauty appointments</li>
+        <li>Hair and styling services</li>
+        <li>Beauty and lifestyle collections</li>
+        <li>Convenient online and WhatsApp enquiries</li>
+      </ul>
+      <a href="#booking" class="btn btn-primary">Discover Our Services</a>
+    </div>
+  </section>
+
+  <section class="section shop-section" id="shop">
+    <div class="section-heading">
+      <span class="eyebrow">THE BEAUTY COLLECTION</span>
+      <h2>Find your next <span>favourite.</span></h2>
+      <p>Explore the collections at Cassie's Spa.</p>
+    </div>
+
+    <div class="shop-filters" id="shopFilters">
+      <button class="filter-btn active" data-category="all">All</button>
+      <button class="filter-btn" data-category="hair">Hair & Wigs</button>
+      <button class="filter-btn" data-category="skincare">Skincare</button>
+      <button class="filter-btn" data-category="jewellery">Jewellery</button>
+      <button class="filter-btn" data-category="accessories">Accessories</button>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+      <article class="product-card" data-category="hair">
+        <div class="product-art product-hair"><span>HAIR COLLECTION</span></div>
+        <div class="product-info"><span>HAIR & WIGS</span><h3>Wigs & Extensions</h3><p>Explore our hair collection.</p><button class="product-action" data-product="Wigs & Extensions">Enquire on WhatsApp ↗</button></div>
+      </article>
+      <article class="product-card" data-category="skincare">
+        <div class="product-art product-skin"><span>SKINCARE</span></div>
+        <div class="product-info"><span>SKINCARE</span><h3>Beauty Essentials</h3><p>Everyday beauty and skincare.</p><button class="product-action" data-product="Beauty Essentials">Enquire on WhatsApp ↗</button></div>
+      </article>
+      <article class="product-card" data-category="jewellery">
+        <div class="product-art product-jewellery"><span>JEWELLERY</span></div>
+        <div class="product-info"><span>JEWELLERY</span><h3>Jewellery Collection</h3><p>Pieces to complement your style.</p><button class="product-action" data-product="Jewellery Collection">Enquire on WhatsApp ↗</button></div>
+      </article>
+      <article class="product-card" data-category="accessories">
+        <div class="product-art product-accessories"><span>ACCESSORIES</span></div>
+        <div class="product-info"><span>ACCESSORIES</span><h3>Fashion Accessories</h3><p>Complete your everyday look.</p><button class="product-action" data-product="Fashion Accessories">Enquire on WhatsApp ↗</button></div>
+      </article>
+    </div>
+    <p class="catalogue-note">Product catalogue and prices will be updated as the collection is added.</p>
+  </section>
+
+  <section class="booking-section" id="booking">
+    <div class="booking-intro">
+      <span class="eyebrow">YOUR TIME, YOUR BEAUTY</span>
+      <h2>Let's make your <span>appointment.</span></h2>
+      <p>Choose a service and preferred date. Send your request directly to Cassie's Spa through WhatsApp.</p>
+      <div class="booking-highlight">Your appointment is confirmed only after the spa responds.</div>
+    </div>
+
+    <form class="booking-form" id="bookingForm">
+      <h3>Appointment request</h3>
+      <label for="customerName">Your name</label>
+      <input id="customerName" name="name" type="text" placeholder="Enter your name" required>
+
+      <label for="customerPhone">Phone number</label>
+      <input id="customerPhone" name="phone" type="tel" placeholder="e.g. 07XXXXXXXX" required>
+
+      <label for="serviceType">Choose a service</label>
+      <select id="serviceType" name="service" required>
+        <option value="">Select a service</option>
+        <option>Hair styling</option>
+        <option>Braiding</option>
+        <option>Wig installation</option>
+        <option>Hair treatment</option>
+        <option>Beauty consultation</option>
+        <option>Other enquiry</option>
+      </select>
+
+      <label for="appointmentDate">Preferred date</label>
+      <input id="appointmentDate" name="date" type="date" required>
+
+      <label for="appointmentMessage">Additional details</label>
+      <textarea id="appointmentMessage" name="message" rows="3" placeholder="Tell us anything else we should know"></textarea>
+
+      <button class="btn btn-primary submit-booking" type="submit">Send Booking Request via WhatsApp ↗</button>
+      <p class="form-note">Sending a request does not guarantee an available appointment. We will confirm with you.</p>
+    </form>
+  </section>
+
+  <section class="about-section" id="about">
+    <div>
+      <span class="eyebrow">MEET THE FOUNDER</span>
+      <h2>A beauty journey built on <span>confidence.</span></h2>
+    </div>
+    <div>
+      <p>Cassie's Spa is a growing beauty and lifestyle brand bringing together hair, beauty products, skincare, jewellery and accessories.</p>
+      <p>Our goal is simple: make discovering beauty products and accessing personal beauty services easier, more convenient and more enjoyable.</p>
+      <span class="signature">Cassie's Spa</span>
+    </div>
+  </section>
+
+  <section class="contact-section" id="contact">
+    <span class="eyebrow">LET'S CONNECT</span>
+    <h2>We're just a message away.</h2>
+    <p>Questions about products, services or appointments? Talk to us directly.</p>
+    <a href="#" class="btn btn-primary" id="contactWhatsapp">Chat with Cassie's Spa on WhatsApp ↗</a>
+  </section>
+</main>
+
+<footer class="footer">
+  <a href="#" class="brand footer-brand"><span class="brand-mark">C</span><span class="brand-name">CASSIE'S <small>SPA & BEAUTY</small></span></a>
+  <p>Beauty • Hair • Skincare • Lifestyle</p>
+  <span>© <span id="year"></span> Cassie's Spa. All rights reserved.</span>
+</footer>
+
+<a href="#" class="floating-whatsapp" id="floatingWhatsapp" aria-label="Chat on WhatsApp">☏</a>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

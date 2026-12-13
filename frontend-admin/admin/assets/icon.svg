@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#321d29"/>
+  <rect x="35" y="35" width="442" height="442" rx="90" fill="#713b55"/>
+  <text x="256" y="285" text-anchor="middle"
+        font-family="Georgia,serif" font-size="190"
+        font-weight="bold" fill="#fff">CS</text>
+  <path d="M150 340 Q256 390 362 340"
+        fill="none" stroke="#e9c8d5" stroke-width="9"
+        stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Cassies Spa",
+  "short_name": "Cassies",
+  "description": "Hair, beauty, skincare, jewellery and accessories.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3f4",
+  "theme_color": "#21151c",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

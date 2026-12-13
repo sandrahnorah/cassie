@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#321d29">
+  <meta name="description" content="Cassie's Spa business administration login.">
+  <title>Admin Login | Cassie's Spa</title>
+  <link rel="icon" href="admin/assets/icon.svg" type="image/svg+xml">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;
+      padding:20px;background:#21151c;color:#fff;
+      font-family:Arial,sans-serif}
+    .panel{width:100%;max-width:420px;background:#fff;color:#21151c;
+      border-radius:16px;padding:34px;box-shadow:0 20px 60px #0005}
+    .brand{text-align:center;margin-bottom:28px}
+    .mark{width:65px;height:65px;margin:auto auto 12px;
+      display:grid;place-items:center;border-radius:16px;
+      background:#713b55;color:white;font-size:24px;font-weight:bold}
+    h1{font-size:23px;margin:0 0 8px}
+    p{color:#766b72;line-height:1.5}
+    label{display:block;font-size:14px;font-weight:bold;margin:18px 0 7px}
+    input{width:100%;padding:13px;border:1px solid #ddd;
+      border-radius:8px;font-size:16px}
+    button{width:100%;padding:14px;margin-top:22px;border:0;
+      border-radius:8px;background:#713b55;color:white;
+      font-weight:bold;font-size:16px;cursor:pointer}
+    #adminLoginMessage{min-height:22px;color:#a22;font-size:14px}
+    .back{text-align:center;margin-top:22px;font-size:13px}
+    a{color:#713b55}
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="brand">
+      <div class="mark">CS</div>
+      <h1>Cassie's Spa</h1>
+      <p>Business administration portal</p>
+    </div>
+    <form id="adminLoginForm">
+      <label for="email">Admin email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password"
+        autocomplete="current-password" required>
+      <p id="adminLoginMessage" role="status"></p>
+      <button type="submit">Sign in to Admin</button>
+    </form>
+    <div class="back"><a href="https://cassandrah-spa.vercel.app/">Customer website</a></div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
