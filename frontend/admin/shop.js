@@ -131,6 +131,7 @@
     if (productLink) {
       const orderLink = productLink.cloneNode(true);
       orderLink.dataset.page = "orders";
+      orderLink.href = "#orders";
       orderLink.removeAttribute("id");
       orderLink.textContent = "Orders";
       productLink.parentElement.appendChild(orderLink);

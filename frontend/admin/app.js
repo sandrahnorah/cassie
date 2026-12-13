@@ -65,20 +65,20 @@ function showPage(page) {
   }
 }
 
-document.addEventListener("click", event => {
-  const target = event.target instanceof Element
-    ? event.target
-    : event.target.parentElement;
+function navigateFromHash() {
+  const page = location.hash.replace(/^#/, "") || "overview";
+  const section = document.getElementById(`page-${page}`);
 
-  const button = target?.closest("[data-page]");
-  if (!button) return;
-
-  event.preventDefault();
-  const page = button.dataset.page;
-  if (!page) return;
+  if (!section || !section.classList.contains("page")) {
+    showPage("overview");
+    return;
+  }
 
   showPage(page);
-});
+}
+
+window.addEventListener("hashchange", navigateFromHash);
+navigateFromHash();
 
 function bookingCard(booking) {
   const parsedDate = new Date(booking.preferredDate);
