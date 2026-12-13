@@ -370,6 +370,34 @@ function requireDarajaConfig() {
   }
 }
 
+async function readDarajaJson(response, operation) {
+  const raw = await response.text();
+
+  if (!raw.trim()) {
+    console.error(operation + " returned an empty response. HTTP:", response.status);
+    throw new Error(
+      operation + " returned an empty response from Safaricom (HTTP " +
+      response.status + ")."
+    );
+  }
+
+  try {
+    return JSON.parse(raw);
+  } catch {
+    console.error(
+      operation + " returned invalid JSON. HTTP:",
+      response.status,
+      "Response:",
+      raw.slice(0, 1000)
+    );
+
+    throw new Error(
+      operation + " returned an invalid response from Safaricom (HTTP " +
+      response.status + ")."
+    );
+  }
+}
+
 async function getDarajaAccessToken() {
   requireDarajaConfig();
 
@@ -388,7 +416,7 @@ async function getDarajaAccessToken() {
     }
   );
 
-  const data = await response.json();
+  const data = await readDarajaJson(response, "Daraja authentication");
 
   if (!response.ok || !data.access_token) {
     throw new Error("Daraja authentication failed. Check sandbox credentials.");
@@ -749,7 +777,7 @@ app.post("/api/customer/orders/:id/pay", authenticate, async (req, res) => {
       }
     );
 
-    const data = await response.json();
+    const data = await readDarajaJson(response, "Daraja STK Push");
 
     if (!response.ok || String(data.ResponseCode) !== "0" ||
         !data.CheckoutRequestID) {
