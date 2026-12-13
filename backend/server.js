@@ -1,10 +1,10 @@
 require("dotenv").config();
 
 const express = require("express");
+const path = require("path");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
@@ -35,9 +35,23 @@ async function createCustomerNotification({ customer, booking, order, type, titl
 
 const app = express();
 
-app.use(helmet());
-app.use(cors());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
+
+// Explicit frontend origin allowlist.
+// Set FRONTEND_URLS in Render as comma-separated origins.
+const allowedFrontendOrigins = new Set(
+  (process.env.FRONTEND_URLS || "")
+    .split(",")
+    .map(value => value.trim().replace(/\/$/, ""))
+    .filter(Boolean)
+);
+
 app.use(express.json({ limit: "20kb" }));
+
+app.use(express.static(path.join(__dirname, "../frontend")));
+
 
 app.use("/api/auth", rateLimit({
   windowMs: 15 * 60 * 1000,

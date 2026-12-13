@@ -1,11 +1,15 @@
-const CACHE_NAME = "cassies-admin-v1";
+const CACHE_NAME = "cassies-admin-v2";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./app.js",
+  "./shop.js",
   "./manifest.webmanifest",
-  "./assets/icon.svg"
+  "./assets/icon.svg",
+  "../js/config.js",
+  "../css/style.css",
+  "../css/responsive.css"
 ];
 
 self.addEventListener("install", event => {
