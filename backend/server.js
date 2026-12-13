@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const helmet = require("helmet");
+const cors = require("cors");
 const rateLimit = require("express-rate-limit");
 
 const User = require("./User");
@@ -47,6 +48,20 @@ const allowedFrontendOrigins = new Set(
     .map(value => value.trim().replace(/\/$/, ""))
     .filter(Boolean)
 );
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+
+    const localDevelopment =
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
+    callback(null, localDevelopment || allowedFrontendOrigins.has(origin));
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  maxAge: 86400
+}));
 
 app.use(express.json({ limit: "20kb" }));
 
@@ -325,6 +340,13 @@ function darajaBaseUrl() {
 }
 
 function requireDarajaConfig() {
+  const transactionType =
+    process.env.DARAJA_TRANSACTION_TYPE || "CustomerBuyGoodsOnline";
+
+  if (!["CustomerBuyGoodsOnline", "CustomerPayBillOnline"].includes(transactionType)) {
+    throw new Error("DARAJA_TRANSACTION_TYPE must be CustomerBuyGoodsOnline or CustomerPayBillOnline.");
+  }
+
   const required = [
     "DARAJA_CONSUMER_KEY",
     "DARAJA_CONSUMER_SECRET",
@@ -332,6 +354,10 @@ function requireDarajaConfig() {
     "DARAJA_PASSKEY",
     "DARAJA_CALLBACK_URL"
   ];
+
+  if (transactionType === "CustomerBuyGoodsOnline") {
+    required.push("DARAJA_TILL_NUMBER");
+  }
 
   const missing = required.filter(key => !process.env[key]);
 
@@ -682,14 +708,28 @@ app.post("/api/customer/orders/:id/pay", authenticate, async (req, res) => {
       shortcode + process.env.DARAJA_PASSKEY + timestamp
     ).toString("base64");
 
+    const transactionType = process.env.DARAJA_TRANSACTION_TYPE || "CustomerBuyGoodsOnline";
+    const tillNumber = String(process.env.DARAJA_TILL_NUMBER || "").trim();
+
+    if (!["CustomerBuyGoodsOnline", "CustomerPayBillOnline"].includes(transactionType)) {
+      return res.status(500).json({ message: "Invalid M-Pesa transaction type configuration." });
+    }
+
+    if (transactionType === "CustomerBuyGoodsOnline" && !tillNumber) {
+      return res.status(503).json({ message: "Buy Goods Till number is not configured." });
+    }
+
+    const destinationShortcode =
+      transactionType === "CustomerBuyGoodsOnline" ? tillNumber : shortcode;
+
     const payload = {
       BusinessShortCode: shortcode,
       Password: password,
       Timestamp: timestamp,
-      TransactionType: process.env.DARAJA_TRANSACTION_TYPE || "CustomerPayBillOnline",
+      TransactionType: transactionType,
       Amount: Number(order.total),
       PartyA: phone,
-      PartyB: shortcode,
+      PartyB: destinationShortcode,
       PhoneNumber: phone,
       CallBackURL: process.env.DARAJA_CALLBACK_URL,
       AccountReference: "CassiesSpa",
