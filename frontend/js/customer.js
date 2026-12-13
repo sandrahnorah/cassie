@@ -2,7 +2,7 @@
   "use strict";
 
   const API = window.CASSIE_API_URL;
-  const token = localStorage.getItem("cassieToken") || localStorage.getItem("token");
+  const token = localStorage.getItem("cassiesSpaToken") || localStorage.getItem("cassieToken") || localStorage.getItem("token");
 
   let currentUser = null;
   let bookings = [];
@@ -40,6 +40,8 @@
   }
 
   function logout() {
+    localStorage.removeItem("cassiesSpaToken");
+    localStorage.removeItem("cassiesSpaUser");
     localStorage.removeItem("cassieToken");
     localStorage.removeItem("token");
     localStorage.removeItem("cassieUser");
