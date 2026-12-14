@@ -94,6 +94,10 @@
               <label class="shop-wide">Image URL (HTTPS)
                 <input id="shopImage" type="url" placeholder="https://..." />
               </label>
+              <label class="shop-wide">Product video (MP4, WebM or MOV, max 100 MB)
+                <input id="shopVideo" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" />
+                <span class="shop-muted" id="shopVideoStatus">Choose a video to upload it to Cloudinary.</span>
+              </label>
               <label class="shop-wide">Description
                 <textarea id="shopDescription" maxlength="2000" rows="3"></textarea>
               </label>
@@ -247,9 +251,33 @@
     }
   }
 
+
+  async function uploadProductVideo(productId, file) {
+    const formData = new FormData();
+    formData.append("video", file);
+
+    const response = await fetch(
+      API + "/owner/products/" + encodeURIComponent(productId) + "/video",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token() },
+        body: formData
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.message || "Video upload failed (" + response.status + ").");
+    }
+    return data;
+  }
+
   async function saveProduct(event) {
     event.preventDefault();
+
     const id = document.getElementById("shopProductId").value;
+    const videoFile = document.getElementById("shopVideo").files[0] || null;
+
     const payload = {
       name: document.getElementById("shopName").value.trim(),
       category: document.getElementById("shopProductCategory").value,
@@ -261,16 +289,50 @@
     };
 
     const editor = document.getElementById("shopProductEditor");
+    const videoStatus = document.getElementById("shopVideoStatus");
+    const submitButton = document.querySelector('#shopProductForm button[type="submit"]');
+
     try {
-      await request(id ? `/owner/products/${encodeURIComponent(id)}` : "/owner/products", {
-        method: id ? "PATCH" : "POST",
-        body: JSON.stringify(payload)
-      });
-      message(editor, "Product saved successfully.");
-      resetForm();
+      if (submitButton) submitButton.disabled = true;
+
+      const saved = await request(
+        id ? "/owner/products/" + encodeURIComponent(id) : "/owner/products",
+        {
+          method: id ? "PATCH" : "POST",
+          body: JSON.stringify(payload)
+        }
+      );
+
+      const productId = saved.product?._id || id;
+      if (!productId) {
+        throw new Error("Product saved, but its ID was not returned. Refresh the product list.");
+      }
+
+      document.getElementById("shopProductId").value = productId;
+
+      if (videoFile) {
+        if (videoFile.size > 100 * 1024 * 1024) {
+          throw new Error("Video exceeds 100 MB. Product details were saved; select a smaller video.");
+        }
+
+        if (videoStatus) videoStatus.textContent = "Uploading video to Cloudinary...";
+        message(editor, "Product saved. Uploading video...");
+        await uploadProductVideo(productId, videoFile);
+      }
+
+      message(editor, videoFile
+        ? "Product and video saved successfully."
+        : "Product saved successfully.");
+
       await loadProducts();
+      resetForm();
     } catch (error) {
       message(editor, error.message, true);
+      if (videoStatus && videoFile) {
+        videoStatus.textContent = "Upload incomplete. Select the video again to retry.";
+      }
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
   }
 

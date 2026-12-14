@@ -8,6 +8,11 @@ const jwt = require("jsonwebtoken");
 const helmet = require("helmet");
 const cors = require("cors");
 const rateLimit = require("express-rate-limit");
+const fs = require("fs");
+const os = require("os");
+const crypto = require("crypto");
+const multer = require("multer");
+const cloudinary = require("cloudinary").v2;
 
 const User = require("./User");
 const Booking = require("./Booking");
@@ -148,6 +153,147 @@ app.get("/api/products", async (req, res) => {
     res.status(500).json({ message: "Could not load products." });
   }
 });
+
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true
+});
+
+const videoUpload = multer({
+  storage: multer.diskStorage({
+    destination: os.tmpdir(),
+    filename(req, file, callback) {
+      callback(null, "cassies-spa-" + crypto.randomUUID());
+    }
+  }),
+  limits: {
+    fileSize: 100 * 1024 * 1024,
+    files: 1
+  },
+  fileFilter(req, file, callback) {
+    const allowedTypes = [
+      "video/mp4",
+      "video/webm",
+      "video/quicktime",
+      "video/x-m4v"
+    ];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      return callback(new Error("Unsupported video format. Use MP4, WebM or MOV."));
+    }
+
+    callback(null, true);
+  }
+});
+
+function handleVideoUpload(req, res, next) {
+  videoUpload.single("video")(req, res, error => {
+    if (!error) return next();
+
+    const tooLarge = error instanceof multer.MulterError &&
+      error.code === "LIMIT_FILE_SIZE";
+
+    return res.status(tooLarge ? 413 : 400).json({
+      message: tooLarge
+        ? "Video exceeds the 100 MB upload limit."
+        : error.message || "Could not receive video."
+    });
+  });
+}
+
+
+app.post(
+  "/api/owner/products/:id/video",
+  authenticate,
+  ownerOnly,
+  handleVideoUpload,
+  async (req, res) => {
+    let uploadedPublicId = null;
+
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid product ID." });
+      }
+
+      if (!process.env.CLOUDINARY_CLOUD_NAME ||
+          !process.env.CLOUDINARY_API_KEY ||
+          !process.env.CLOUDINARY_API_SECRET) {
+        return res.status(503).json({
+          message: "Cloudinary is not configured on the server yet."
+        });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "Select a video file first." });
+      }
+
+      const product = await Product.findById(req.params.id);
+
+      if (!product) {
+        return res.status(404).json({ message: "Product not found." });
+      }
+
+      const previousPublicId = product.videoPublicId;
+
+      const result = await cloudinary.uploader.upload_large(req.file.path, {
+        resource_type: "video",
+        folder: "cassies-spa/products",
+        chunk_size: 6000000,
+        use_filename: false,
+        unique_filename: true
+      });
+
+      uploadedPublicId = result.public_id;
+
+      product.videoUrl = result.secure_url;
+      product.videoPublicId = result.public_id;
+      product.videoFormat = result.format || "";
+      product.videoDuration = Number(result.duration || 0);
+      product.videoBytes = Number(result.bytes || 0);
+
+      await product.save();
+
+      uploadedPublicId = null;
+
+      if (previousPublicId && previousPublicId !== result.public_id) {
+        try {
+          await cloudinary.uploader.destroy(previousPublicId, {
+            resource_type: "video",
+            invalidate: true
+          });
+        } catch (deleteError) {
+          console.error("Previous video cleanup failed:", deleteError.message);
+        }
+      }
+
+      res.json({
+        message: "Product video uploaded successfully.",
+        product
+      });
+    } catch (error) {
+      if (uploadedPublicId) {
+        try {
+          await cloudinary.uploader.destroy(uploadedPublicId, {
+            resource_type: "video",
+            invalidate: true
+          });
+        } catch (cleanupError) {
+          console.error("Video rollback failed:", cleanupError.message);
+        }
+      }
+
+      console.error("Product video upload failed:", error.message);
+      res.status(500).json({ message: "Could not upload product video." });
+    } finally {
+      if (req.file) {
+        fs.promises.unlink(req.file.path).catch(() => {});
+      }
+    }
+  }
+);
 
 // SHOP API: OWNER PRODUCT MANAGEMENT
 app.get("/api/owner/products", authenticate, ownerOnly, async (req, res) => {

@@ -12,6 +12,11 @@ const productSchema = new mongoose.Schema({
   price: { type: Number, required: true, min: 0 },
   stock: { type: Number, required: true, min: 0, default: 0 },
   imageUrl: { type: String, default: "", trim: true, maxlength: 1000 },
+  videoUrl: { type: String, default: "", trim: true, maxlength: 2000 },
+  videoPublicId: { type: String, default: "", trim: true, maxlength: 255 },
+  videoFormat: { type: String, default: "", trim: true, maxlength: 20 },
+  videoDuration: { type: Number, default: 0, min: 0 },
+  videoBytes: { type: Number, default: 0, min: 0 },
   active: { type: Boolean, default: true }
 }, { timestamps: true });
 
