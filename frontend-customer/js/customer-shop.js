@@ -232,8 +232,21 @@
     }
 
     grid.innerHTML = filtered.map(p => {
-      const image = typeof p.imageUrl === "string" && /^https:\/\//i.test(p.imageUrl)
-        ? `<img src="${escapeHTML(p.imageUrl)}" alt="${escapeHTML(p.name)}" loading="lazy">`
+      const gallery = Array.isArray(p.images) ? p.images : [];
+
+      const imageUrl =
+        gallery.find(image =>
+          image &&
+          typeof image.url === "string" &&
+          /^https:\/\//i.test(image.url)
+        )?.url ||
+        (typeof p.imageUrl === "string" &&
+         /^https:\/\//i.test(p.imageUrl)
+          ? p.imageUrl
+          : "");
+
+      const image = imageUrl
+        ? `<img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(p.name)}" loading="lazy">`
         : `<div style="height:170px;display:grid;place-items:center;background:#f3f4f6;color:#6b7280">No product image</div>`;
 
       return `
