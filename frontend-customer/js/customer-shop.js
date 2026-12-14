@@ -6,6 +6,8 @@
   let products = [];
   let cart = loadCart();
   let currentTab = "shop";
+  let activeProduct = null;
+  let activeProductImageIndex = 0;
 
   const $ = id => document.getElementById(id);
   const token = () => localStorage.getItem("cassiesSpaToken");
@@ -55,6 +57,13 @@
 
     page.innerHTML = `
       <div class="customer-shop">
+        <div id="customerProductViewer" class="customer-product-viewer" hidden>
+          <div class="customer-product-viewer-backdrop" data-viewer-close></div>
+          <section class="customer-product-viewer-panel" role="dialog" aria-modal="true" aria-labelledby="customerViewerTitle">
+            <button type="button" class="customer-viewer-close" data-viewer-close aria-label="Close">&times;</button>
+            <div id="customerViewerContent"></div>
+          </section>
+        </div>
         <div class="customer-shop-heading">
           <div>
             <h2>Beauty Shop</h2>
@@ -203,6 +212,27 @@
       .customer-order-card h4{margin:0 0 8px}
       .customer-order-card p{margin:5px 0;font-size:13px}
       .customer-shop-muted{opacity:.65;font-size:13px}
+      .customer-product-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .customer-product-actions button{width:100%}
+      .customer-product-actions .customer-view-button{background:#e5e7eb;color:#172554}
+      .customer-product-viewer{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px}
+      .customer-product-viewer[hidden]{display:none}
+      .customer-product-viewer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72)}
+      .customer-product-viewer-panel{position:relative;width:min(850px,100%);max-height:90vh;overflow-y:auto;background:var(--card-bg,#fff);color:inherit;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+      .customer-viewer-close{position:absolute;right:12px;top:8px;border:0;background:#e5e7eb;color:#111827;border-radius:50%;width:36px;height:36px;font-size:25px;cursor:pointer;z-index:2}
+      .customer-viewer-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-top:22px}
+      .customer-viewer-main-image{width:100%;height:350px;object-fit:contain;background:#f3f4f6;border-radius:12px}
+      .customer-viewer-thumbnails{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+      .customer-viewer-thumbnails button{padding:2px;border:2px solid transparent;background:none;cursor:pointer;border-radius:8px;flex-shrink:0}
+      .customer-viewer-thumbnails button.active{border-color:#2563eb}
+      .customer-viewer-thumbnails img{width:65px;height:65px;object-fit:cover;border-radius:6px}
+      .customer-viewer-details h2{margin:4px 0 10px}
+      .customer-viewer-price{font-size:23px;font-weight:800;margin:15px 0}
+      .customer-viewer-stock{font-size:13px;margin:10px 0}
+      .customer-viewer-quantity{display:flex;align-items:center;gap:12px;margin:18px 0}
+      .customer-viewer-quantity input{width:85px}
+      .customer-viewer-add{width:100%;padding:13px;border:0;border-radius:9px;background:#172554;color:white;font-weight:700;cursor:pointer}
+      @media(max-width:600px){.customer-product-viewer-panel{padding:16px}.customer-viewer-layout{grid-template-columns:1fr;gap:14px}.customer-viewer-main-image{height:260px}.customer-viewer-details h2{font-size:20px}}
       @media(max-width:520px){.customer-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.customer-product-card img{height:125px}.customer-product-info{padding:10px}.customer-cart-row{grid-template-columns:1fr auto}.customer-cart-row .cart-line-total{grid-column:1/-1}}
     `;
     document.head.appendChild(style);
@@ -257,12 +287,116 @@
             <span class="customer-shop-muted">${escapeHTML(p.category)}</span>
             <p>${escapeHTML(p.description || "Available at Cassie's Spa.")}</p>
             <div class="customer-product-price">${money(p.price)}</div>
-            <button type="button" data-add-cart="${escapeHTML(p._id)}" ${Number(p.stock) < 1 ? "disabled" : ""}>
+            <div class="customer-product-actions">
+              <button type="button" class="customer-view-button" data-view-product="${escapeHTML(p._id)}">View Product</button>
+              <button type="button" data-add-cart="${escapeHTML(p._id)}" ${Number(p.stock) < 1 ? "disabled" : ""}>
               ${Number(p.stock) < 1 ? "Out of stock" : "Add to cart"}
-            </button>
+              </button>
+            </div>
           </div>
         </article>`;
     }).join("");
+  }
+
+
+  function getProductImages(product) {
+    const gallery = Array.isArray(product.images) ? product.images : [];
+    const urls = gallery
+      .map(image => image && image.url)
+      .filter(url => typeof url === "string" && /^https:\/\//i.test(url));
+
+    if (typeof product.imageUrl === "string" &&
+        /^https:\/\//i.test(product.imageUrl) &&
+        !urls.includes(product.imageUrl)) {
+      urls.unshift(product.imageUrl);
+    }
+    return urls;
+  }
+
+  function openProductViewer(id) {
+    activeProduct = products.find(p => String(p._id) === String(id));
+    activeProductImageIndex = 0;
+    if (!activeProduct) return;
+    renderProductViewer();
+  }
+
+  function renderProductViewer() {
+    const modal = $("customerProductViewer");
+    const content = $("customerViewerContent");
+    if (!modal || !content || !activeProduct) return;
+
+    const p = activeProduct;
+    const images = getProductImages(p);
+    const stock = Math.max(0, Number(p.stock) || 0);
+    if (activeProductImageIndex >= images.length) activeProductImageIndex = 0;
+
+    const mainImage = images[activeProductImageIndex];
+
+    content.innerHTML = `
+      <div class="customer-viewer-layout">
+        <div>
+          ${mainImage
+            ? `<img class="customer-viewer-main-image" src="${escapeHTML(mainImage)}" alt="${escapeHTML(p.name)}">`
+            : '<div class="customer-viewer-main-image" style="display:grid;place-items:center">No product image</div>'}
+          <div class="customer-viewer-thumbnails">
+            ${images.map((url, index) => `
+              <button type="button" data-viewer-image="${index}" class="${index === activeProductImageIndex ? "active" : ""}">
+                <img src="${escapeHTML(url)}" alt="Product image ${index + 1}">
+              </button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="customer-viewer-details">
+          <span class="customer-shop-muted">${escapeHTML(p.category || "Beauty product")}</span>
+          <h2 id="customerViewerTitle">${escapeHTML(p.name)}</h2>
+          <div class="customer-viewer-price">${money(p.price)}</div>
+          <p>${escapeHTML(p.description || "Available at Cassie's Spa.")}</p>
+          <p class="customer-viewer-stock">${stock > 0 ? stock + " available in stock" : "Currently out of stock"}</p>
+          <div class="customer-viewer-quantity">
+            <label for="customerViewerQuantity">Quantity</label>
+            <input id="customerViewerQuantity" type="number" min="1" max="${stock}" value="1" ${stock < 1 ? "disabled" : ""}>
+          </div>
+          <button type="button" class="customer-viewer-add" data-viewer-add ${stock < 1 ? "disabled" : ""}>Add to Cart</button>
+        </div>
+      </div>
+    `;
+
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeProductViewer() {
+    const modal = $("customerProductViewer");
+    if (modal) modal.hidden = true;
+    activeProduct = null;
+    document.body.style.overflow = "";
+  }
+
+  function addViewerProductToCart() {
+    if (!activeProduct) return;
+
+    const id = String(activeProduct._id);
+    const stock = Math.max(0, Number(activeProduct.stock) || 0);
+    const quantity = Math.floor(Number($("customerViewerQuantity")?.value));
+    const existing = cart.find(item => String(item.productId) === id);
+    const currentQuantity = existing ? Number(existing.quantity) : 0;
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      alert("Please select a valid quantity.");
+      return;
+    }
+
+    if (currentQuantity + quantity > stock) {
+      alert("The selected quantity exceeds available stock.");
+      return;
+    }
+
+    if (existing) existing.quantity += quantity;
+    else cart.push({ productId: id, quantity });
+
+    saveCart();
+    renderCart();
+    closeProductViewer();
   }
 
   async function loadProducts() {
@@ -577,6 +711,19 @@
       const tab = event.target.closest("[data-shop-tab]");
       if (tab) showTab(tab.dataset.shopTab);
 
+      const viewButton = event.target.closest("[data-view-product]");
+      if (viewButton) openProductViewer(viewButton.dataset.viewProduct);
+
+      if (event.target.closest("[data-viewer-close]")) closeProductViewer();
+
+      const imageButton = event.target.closest("[data-viewer-image]");
+      if (imageButton && activeProduct) {
+        activeProductImageIndex = Number(imageButton.dataset.viewerImage);
+        renderProductViewer();
+      }
+
+      if (event.target.closest("[data-viewer-add]")) addViewerProductToCart();
+
       const add = event.target.closest("[data-add-cart]");
       if (add) addToCart(add.dataset.addCart);
 
@@ -603,6 +750,10 @@
 
       if (event.target.closest("#customerPlaceOrder")) placeOrder();
       if (event.target.closest("#customerRefreshOrders")) loadOrders();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && activeProduct) closeProductViewer();
     });
 
     document.addEventListener("input", event => {
