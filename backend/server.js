@@ -162,6 +162,48 @@ cloudinary.config({
   secure: true
 });
 
+const imageUpload = multer({
+  storage: multer.diskStorage({
+    destination: os.tmpdir(),
+    filename(req, file, callback) {
+      callback(null, "cassies-spa-image-" + crypto.randomUUID());
+    }
+  }),
+  limits: {
+    fileSize: 8 * 1024 * 1024,
+    files: 8
+  },
+  fileFilter(req, file, callback) {
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/avif"
+    ];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      return callback(new Error("Use JPG, PNG, WebP or AVIF images."));
+    }
+
+    callback(null, true);
+  }
+});
+
+function handleImageUpload(req, res, next) {
+  imageUpload.array("images", 8)(req, res, error => {
+    if (!error) return next();
+
+    const tooLarge = error instanceof multer.MulterError &&
+      error.code === "LIMIT_FILE_SIZE";
+
+    return res.status(tooLarge ? 413 : 400).json({
+      message: tooLarge
+        ? "Each image must be 8 MB or smaller."
+        : error.message || "Could not receive product images."
+    });
+  });
+}
+
 const videoUpload = multer({
   storage: multer.diskStorage({
     destination: os.tmpdir(),
@@ -290,6 +332,98 @@ app.post(
     } finally {
       if (req.file) {
         fs.promises.unlink(req.file.path).catch(() => {});
+      }
+    }
+  }
+);
+
+// SHOP API: OWNER PRODUCT IMAGE GALLERY
+app.post(
+  "/api/owner/products/:id/images",
+  authenticate,
+  ownerOnly,
+  handleImageUpload,
+  async (req, res) => {
+    const uploadedPublicIds = [];
+
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: "Invalid product ID." });
+      }
+
+      if (!process.env.CLOUDINARY_CLOUD_NAME ||
+          !process.env.CLOUDINARY_API_KEY ||
+          !process.env.CLOUDINARY_API_SECRET) {
+        return res.status(503).json({
+          message: "Cloudinary is not configured on the server yet."
+        });
+      }
+
+      if (!req.files || !req.files.length) {
+        return res.status(400).json({ message: "Select at least one image." });
+      }
+
+      const product = await Product.findById(req.params.id);
+
+      if (!product) {
+        return res.status(404).json({ message: "Product not found." });
+      }
+
+      if ((product.images || []).length + req.files.length > 8) {
+        return res.status(400).json({
+          message: "A product can have a maximum of eight images."
+        });
+      }
+
+      const uploadedImages = [];
+
+      for (const file of req.files) {
+        const result = await cloudinary.uploader.upload(file.path, {
+          resource_type: "image",
+          folder: "cassies-spa/products",
+          use_filename: false,
+          unique_filename: true
+        });
+
+        uploadedPublicIds.push(result.public_id);
+
+        uploadedImages.push({
+          url: result.secure_url,
+          publicId: result.public_id,
+          format: result.format || "",
+          bytes: Number(result.bytes || 0)
+        });
+      }
+
+      product.images = [...(product.images || []), ...uploadedImages];
+
+      if (!product.imageUrl && uploadedImages.length) {
+        product.imageUrl = uploadedImages[0].url;
+      }
+
+      await product.save();
+
+      res.json({
+        message: "Product images uploaded successfully.",
+        product
+      });
+    } catch (error) {
+      for (const publicId of uploadedPublicIds) {
+        try {
+          await cloudinary.uploader.destroy(publicId, {
+            resource_type: "image",
+            invalidate: true
+          });
+        } catch (cleanupError) {
+          console.error("Image rollback failed:", cleanupError.message);
+        }
+      }
+
+      console.error("Product image upload failed:", error.message);
+      res.status(500).json({ message: "Could not upload product images." });
+    } finally {
+      for (const file of req.files || []) {
+        fs.promises.unlink(file.path).catch(() => {});
       }
     }
   }
