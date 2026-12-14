@@ -226,6 +226,9 @@
       .customer-viewer-thumbnails button{padding:2px;border:2px solid transparent;background:none;cursor:pointer;border-radius:8px;flex-shrink:0}
       .customer-viewer-thumbnails button.active{border-color:#2563eb}
       .customer-viewer-thumbnails img{width:65px;height:65px;object-fit:cover;border-radius:6px}
+      .customer-viewer-video-section{margin-top:20px}
+      .customer-viewer-video-section h3{font-size:16px;margin-bottom:10px}
+      .customer-viewer-video{display:block;width:100%;max-height:360px;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:12px}
       .customer-viewer-details h2{margin:4px 0 10px}
       .customer-viewer-price{font-size:23px;font-weight:800;margin:15px 0}
       .customer-viewer-stock{font-size:13px;margin:10px 0}
@@ -345,6 +348,22 @@
               </button>
             `).join("")}
           </div>
+
+          ${typeof p.videoUrl === "string" && /^https:\/\//i.test(p.videoUrl)
+            ? `
+              <div class="customer-viewer-video-section">
+                <h3>Product Video</h3>
+                <video
+                  class="customer-viewer-video"
+                  controls
+                  playsinline
+                  preload="metadata"
+                  src="${escapeHTML(p.videoUrl)}">
+                  Your browser does not support video playback.
+                </video>
+              </div>
+            `
+            : ""}
         </div>
         <div class="customer-viewer-details">
           <span class="customer-shop-muted">${escapeHTML(p.category || "Beauty product")}</span>
